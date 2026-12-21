@@ -6,6 +6,9 @@ The format is based on Keep a Changelog and this project follows Semantic Versio
 
 ## [Unreleased]
 
+### Fixed
+- `site:build --use-fixtures` fails before writing or removing anything when `build_dir` equals, contains or sits inside `var/fixtures/content`, where the fixture articles are generated: `The build directory "var/fixtures/content" must not overlap with "var/fixtures/content", where the fixture content is generated.` Generating them replaces that directory, so a build directory equal to it or inside it lost the previous build before anything was validated. Builds without `--use-fixtures` are not affected.
+
 ## [0.3.0] - 2026-11-17
 
 ### Added

@@ -54,6 +54,10 @@ final readonly class SiteBuilder implements SiteBuilderInterface
         $highlighterCssPath = $this->resolveHighlighterCssPath();
         $stylesheetPaths = $this->stylesheetResolver->resolve();
 
+        if ($useFixtures) {
+            $this->assertFixturesApartFromBuildDirectory($buildDirectory);
+        }
+
         $sourceContentDirectory = $useFixtures
             ? $this->fixtureContentGenerator->generate()
             : $siteConfig->contentDirectory;
@@ -137,6 +141,20 @@ final readonly class SiteBuilder implements SiteBuilderInterface
             staticFilesCopied: count($staticFiles),
             redirectsGenerated: count($aliasOutputPaths),
         );
+    }
+
+    /**
+     * Generating fixtures removes and rewrites their directory, so a build directory equal to it or inside it would
+     * lose the previous build before anything is validated, and one that contains it would mix them with the output.
+     * Checked here and not in SiteConfig, because it only matters for a build that uses fixtures.
+     */
+    private function assertFixturesApartFromBuildDirectory(string $buildDirectory): void
+    {
+        $fixturesDirectory = FixtureContentGenerator::CONTENT_DIRECTORY;
+
+        if (null !== SiteConfig::overlappingDirectory($buildDirectory, ['fixtures' => $fixturesDirectory])) {
+            throw new \RuntimeException(sprintf('The build directory "%s" must not overlap with "%s", where the fixture content is generated. Set "staccato.build_dir" to another directory to build with fixtures.', $buildDirectory, $fixturesDirectory));
+        }
     }
 
     /**

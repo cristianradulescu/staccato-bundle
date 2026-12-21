@@ -289,7 +289,7 @@ Markdown is rendered with [`tempest/markdown`](https://github.com/tempestphp/mar
 Options:
 
 - `--clean` (default) cleans `build/` before generation. If `build/` holds anything but a previous build (a `sitemap.xml` and a `404.html` at its root), the build fails instead, before anything is removed (see "Configuration reference"). `--no-clean` keeps existing output and skips that check, since it removes nothing, but the directory it builds into then has both files, so the next clean build removes it.
-- `--use-fixtures` generates 35 Faker-based demo articles instead of reading `content/`. It needs the optional `fakerphp/faker` package: `composer require --dev fakerphp/faker`.
+- `--use-fixtures` generates 35 Faker-based demo articles instead of reading `content/`. It needs the optional `fakerphp/faker` package: `composer require --dev fakerphp/faker`. The articles are written to `var/fixtures/content/`, which is replaced on every such build, so `build_dir` may not equal, contain, or sit inside it when this option is used (`var/build` is fine).
 - `--drafts` includes pages with `draft: true` and `--no-drafts` leaves them out, in any environment. Without either, the environment decides (see below).
 
 Environment behavior:

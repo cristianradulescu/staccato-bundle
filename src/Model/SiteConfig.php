@@ -85,7 +85,8 @@ final readonly class SiteConfig
     }
 
     /**
-     * The only implementation of the overlap rule: the staccato configuration tree and this constructor both apply it.
+     * The only implementation of the overlap rule: the staccato configuration tree and this constructor both apply it,
+     * and SiteBuilder applies it to the generated fixtures when a build uses them.
      * The build directory is removed on every clean build, so it must not equal, contain or sit inside a source
      * directory. Whole segments are compared ("build" does not overlap with "builder"), ignoring case: on a
      * case-insensitive filesystem (the macOS and Windows default) "Content" is the "content" directory. Case is

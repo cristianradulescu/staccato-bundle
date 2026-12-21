@@ -10,7 +10,12 @@ use Symfony\Component\Filesystem\Filesystem;
 
 final readonly class FixtureContentGenerator
 {
-    private const FIXTURES_CONTENT_DIR = 'var/fixtures/content';
+    /**
+     * Relative to the project directory; generate() removes and rewrites it.
+     *
+     * @internal
+     */
+    public const CONTENT_DIRECTORY = 'var/fixtures/content';
 
     public function __construct(
         #[Autowire('%kernel.project_dir%')]
@@ -30,7 +35,7 @@ final readonly class FixtureContentGenerator
             throw new \RuntimeException('Generating fixture content requires the fakerphp/faker package. Install it with "composer require --dev fakerphp/faker".');
         }
 
-        $fixturesRoot = $this->projectDir.'/'.self::FIXTURES_CONTENT_DIR;
+        $fixturesRoot = $this->projectDir.'/'.self::CONTENT_DIRECTORY;
         $articlesPath = $fixturesRoot.'/articles';
         $this->filesystem->remove($fixturesRoot);
         $this->filesystem->mkdir($articlesPath);
@@ -73,7 +78,7 @@ final readonly class FixtureContentGenerator
             $this->filesystem->dumpFile($articlesPath.'/'.$slug.'.md', $markdown);
         }
 
-        return self::FIXTURES_CONTENT_DIR;
+        return self::CONTENT_DIRECTORY;
     }
 
     /**

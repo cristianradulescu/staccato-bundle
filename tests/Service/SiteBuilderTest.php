@@ -673,22 +673,46 @@ final class SiteBuilderTest extends TestCase
         self::assertSame('a file', file_get_contents($this->projectDir.'/build'));
     }
 
-    #[Test]
-    public function itRefusesToCleanTheVarDirectoryWhenBuildingFromFixtures(): void
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function buildDirectoriesOverlappingTheFixtures(): iterable
     {
-        mkdir($this->projectDir.'/var/cache/dev', 0777, true);
-        file_put_contents($this->projectDir.'/var/cache/dev/container.php', '<?php // container');
+        yield 'contains the fixtures' => ['var'];
+        yield 'parent of the fixtures' => ['var/fixtures'];
+        yield 'equal to the fixtures' => ['var/fixtures/content'];
+        yield 'inside the fixtures' => ['var/fixtures/content/site'];
+        yield 'inside the fixtures, differing only by case' => ['var/Fixtures/Content/site'];
+    }
 
-        try {
-            $this->createBuilder(buildDirectory: 'var')->build(useFixtures: true);
-            self::fail('Expected the build to fail.');
-        } catch (\RuntimeException $exception) {
-            self::assertSame('The build directory "var" is not empty and does not look like a previous Staccato build (it has no sitemap.xml or 404.html), so a clean build would delete it. Set "staccato.build_dir" to a new directory, or empty or remove "var" yourself.', $exception->getMessage());
+    #[Test]
+    #[DataProvider('buildDirectoriesOverlappingTheFixtures')]
+    public function itKeepsThePreviousBuildWhenTheBuildDirectoryOverlapsWithTheFixtures(string $buildDirectory): void
+    {
+        $filesystem = new Filesystem();
+        foreach (['index.html', 'sitemap.xml', '404.html'] as $fileName) {
+            $filesystem->dumpFile($this->projectDir.'/'.$buildDirectory.'/'.$fileName, 'previous');
         }
 
-        self::assertSame('<?php // container', file_get_contents($this->projectDir.'/var/cache/dev/container.php'));
-        self::assertFileExists($this->projectDir.'/var/fixtures/content/articles/article-01.md');
-        self::assertFileDoesNotExist($this->projectDir.'/var/index.html');
+        $before = $this->directoryContents('var');
+
+        try {
+            $this->createBuilder(buildDirectory: $buildDirectory)->build(useFixtures: true);
+            self::fail('Expected the build to fail.');
+        } catch (\RuntimeException $exception) {
+            self::assertSame(sprintf('The build directory "%s" must not overlap with "var/fixtures/content", where the fixture content is generated. Set "staccato.build_dir" to another directory to build with fixtures.', $buildDirectory), $exception->getMessage());
+        }
+
+        self::assertSame($before, $this->directoryContents('var'));
+    }
+
+    #[Test]
+    public function itBuildsFromFixturesNextToThemUnderVar(): void
+    {
+        $result = $this->createBuilder(buildDirectory: 'var/build')->build(useFixtures: true);
+
+        self::assertSame(35, $result->generatedPages);
+        self::assertFileExists($this->projectDir.'/var/build/index.html');
     }
 
     /**
