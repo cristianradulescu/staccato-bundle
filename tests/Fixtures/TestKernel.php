@@ -57,6 +57,10 @@ final class TestKernel extends Kernel
             $container->loadFromExtension('twig', []);
 
             $container->loadFromExtension('staccato', $staccatoConfig);
+
+            $container->register(SiteBuiltRecorder::class)
+                ->setAutoconfigured(true)
+                ->setPublic(true);
         });
     }
 

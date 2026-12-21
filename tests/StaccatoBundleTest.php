@@ -7,13 +7,12 @@ namespace Staccato\Tests;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
-use Staccato\Event\SiteBuiltEvent;
 use Staccato\Model\SiteConfig;
 use Staccato\Service\SiteBuilderInterface;
+use Staccato\Tests\Fixtures\SiteBuiltRecorder;
 use Staccato\Tests\Fixtures\TestKernel;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerInterface;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Filesystem\Filesystem;
 
 final class StaccatoBundleTest extends TestCase
@@ -222,12 +221,8 @@ final class StaccatoBundleTest extends TestCase
         /** @var ContainerInterface $testContainer */
         $testContainer = $kernel->getContainer()->get('test.service_container');
 
-        /** @var EventDispatcherInterface $eventDispatcher */
-        $eventDispatcher = $testContainer->get('event_dispatcher');
-        $builtDirectories = [];
-        $eventDispatcher->addListener(SiteBuiltEvent::class, static function (SiteBuiltEvent $event) use (&$builtDirectories): void {
-            $builtDirectories[] = $event->buildDirectory;
-        });
+        /** @var SiteBuiltRecorder $recorder */
+        $recorder = $testContainer->get(SiteBuiltRecorder::class);
 
         /** @var SiteBuilderInterface $siteBuilder */
         $siteBuilder = $testContainer->get(SiteBuilderInterface::class);
@@ -239,7 +234,7 @@ final class StaccatoBundleTest extends TestCase
             $filesystem->remove($projectDir);
         }
 
-        self::assertSame([$projectDir.'/build'], $builtDirectories);
+        self::assertSame([$projectDir.'/build'], $recorder->buildDirectories);
     }
 
     private function getSiteConfig(TestKernel $kernel): SiteConfig
